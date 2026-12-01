@@ -7,6 +7,8 @@ export const catalogGroups = [
   { id: 'camera', label: 'Camera', title: 'Gói cước Camera gia đình an tâm', description: 'Gắn kết cả gia đình bằng sự chăm sóc và giám sát dịu dàng.', icon: 'camera' },
   { id: 'mesh', label: 'Nhà cao tầng', title: 'Gói cước toàn diện cho nhà cao tầng', description: 'Đảm bảo kết nối mạnh mẽ tại từng góc ngôi nhà, ngay cả trong nhiều căn phòng.', icon: 'home' },
   { id: 'ultra', label: 'Ultra Speed', title: 'Gói cước Ultra Speed', description: 'Bứt phá giới hạn tốc độ với đường truyền đến 1Gbps cho công việc, giải trí và streaming.', icon: 'bolt' },
+  { id: 'business', label: 'Doanh nghiệp', title: 'Internet cho doanh nghiệp vừa và lớn', description: 'Các gói VIP phục vụ nhu cầu kết nối của doanh nghiệp.', icon: 'work' },
+  { id: 'boarding', label: 'Nhà trọ', title: 'Internet cho nhà trọ, nhà nghỉ', description: 'Lựa chọn gói PUB theo quy mô phòng và nhu cầu phủ sóng.', icon: 'home' },
 ] as const
 
 export type CatalogGroup = typeof catalogGroups[number]['id']

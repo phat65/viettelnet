@@ -29,7 +29,7 @@ export async function CatalogLanding({ groupId }: { groupId?: CatalogGroup }) {
       </nav>
       <h1>{heading}</h1>
       <p>{content?.intro?.trim() || (groupId ? catalogRoutes[groupId].guide : 'Từ kết nối hằng ngày đến truyền hình, camera và WiFi cho nhà nhiều tầng. Chọn nhóm dịch vụ để so sánh gói, xem thiết bị và mức giá phù hợp.')}</p>
-      <p className="catalog-price-note">Chọn tỉnh / thành phố trên thẻ để xem giá tại địa phương. Địa chỉ lắp đặt cụ thể sẽ được xác nhận khi đăng ký.</p>
+      <p className="catalog-price-note">Chọn khu vực trên thẻ để xem giá gói cước. Địa chỉ lắp đặt cụ thể sẽ được xác nhận khi đăng ký.</p>
     </div>
     <PackageList packages={packages} groupId={groupId} />
     {content?.advice && <div className="container managed-content"><RichText data={content.advice} /></div>}

@@ -4,19 +4,14 @@ import { readFileSync } from 'node:fs'
 import sharp from 'sharp'
 import { getPayload, type Payload } from 'payload'
 import config from '../../src/payload.config'
-import { catalog } from '../../src/data/catalog'
-import { photoCatalog } from '../../src/migrations/data/photo-catalog-20261028'
-import { storagePackageSlugs } from '../../src/migrations/20261028_234000_remove_storage_packages'
+import { homeCatalog as catalog } from '../../src/migrations/data/viettel-home-20261130'
 import { catalogRoutes, groupPath } from '../../src/lib/catalogRoutes'
 
 const provinces: { code: string; name: string }[] = JSON.parse(readFileSync(new URL('../../src/data/locations/provinces.json', import.meta.url), 'utf8'))
 const wardCatalog: Record<string, { code: string; name: string }[]> = JSON.parse(readFileSync(new URL('../../src/data/locations/wards.json', import.meta.url), 'utf8'))
 const getWards = (code: string) => wardCatalog[code]
-const expectedPackages = [...new Map([
-  ...catalog.map((item) => [item.slug, { slug: item.slug, group: item.group }] as const),
-  ...photoCatalog.filter((item) => !storagePackageSlugs.includes(item.slug)).map((item) => [item.slug, { slug: item.slug, group: item.catalogGroup }] as const),
-]).values()]
-const cameraCount = expectedPackages.filter((item) => item.group === 'camera').length
+const expectedPackages = catalog.map((item) => ({ slug: item.slug, group: item.catalogGroup }))
+const cameraCount = 0 // Historical category remains editable, but its old products are archived.
 
 test.describe.configure({ mode: 'serial' })
 let cms: Payload
@@ -48,10 +43,10 @@ test.afterAll(async () => {
   await cms.destroy()
 })
 
-test('shows the migrated catalog, six groups, and detail pages for original packages', async ({ page, request }) => {
+test('shows the migrated catalog, five active groups, and every detail page', async ({ page, request }) => {
   await page.goto('/')
   await expect(page.locator('.package-card')).toHaveCount(expectedPackages.length)
-  await expect(page.locator('.catalog-section')).toHaveCount(6)
+  await expect(page.locator('.catalog-section')).toHaveCount(5)
   for (const selector of ['.connection-image img', '.mesh-inner img']) {
     const picture = page.locator(selector)
     await picture.scrollIntoViewIfNeeded()
@@ -60,8 +55,8 @@ test('shows the migrated catalog, six groups, and detail pages for original pack
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   await page.screenshot({ path: 'test-results/showcase-desktop.png', fullPage: true })
   await page.screenshot({ path: 'test-results/showcase-desktop-top.png' })
-  await page.locator('#offers').screenshot({ path: 'test-results/packages-offers.png' })
-  await page.locator('#camera').screenshot({ path: 'test-results/packages-camera.png' })
+  await page.locator('#business').screenshot({ path: 'test-results/packages-business.png' })
+  await page.locator('#entertainment').screenshot({ path: 'test-results/packages-entertainment.png' })
   for (const entry of catalog) {
     const response = await request.get(`/internet/${entry.slug}`)
     expect(response.status(), entry.slug).toBe(200)
@@ -84,10 +79,10 @@ test('category navigation, canonical URLs, sitemap and legacy redirects agree', 
 
   await page.goto('/internet')
   await expect(page.locator('.package-card')).toHaveCount(expectedPackages.length)
-  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Camera', exact: true }).click()
-  await expect(page).toHaveURL(/\/internet\/camera$/)
-  await expect(page.locator('.package-card')).toHaveCount(cameraCount)
-  await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Camera', exact: true })).toHaveAttribute('aria-current', 'page')
+  await page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Doanh nghiệp', exact: true }).click()
+  await expect(page).toHaveURL(/\/internet\/doanh-nghiep$/)
+  await expect(page.locator('.package-card')).toHaveCount(3)
+  await expect(page.getByRole('navigation', { name: 'Điều hướng chính' }).getByRole('link', { name: 'Doanh nghiệp', exact: true })).toHaveAttribute('aria-current', 'page')
   await page.evaluate(() => {
     document.documentElement.style.scrollBehavior = 'auto'
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -112,7 +107,7 @@ test('category navigation, canonical URLs, sitemap and legacy redirects agree', 
   expect(sitemap.ok()).toBeTruthy()
   const xml = await sitemap.text()
   expect(xml).not.toContain('/goi-cuoc/')
-  expect(xml.match(/<loc>/g)).toHaveLength(11 + expectedPackages.length + provinces.length)
+  expect(xml.match(/<loc>/g)).toHaveLength(10 + expectedPackages.length + provinces.length)
   for (const slug of ['ha-noi', 'ho-chi-minh', 'da-nang']) expect(xml).toContain(`/internet/khu-vuc/${slug}</loc>`)
   expect(xml).not.toContain('khu-vuc=')
   expect(xml).toContain('/internet/tv360</loc>')
@@ -187,6 +182,36 @@ test('admin edits catalog content and support pages; anonymous writes are denied
   }
 })
 
+test('admin saves a contact without a name and public contact links still work', async ({ page }) => {
+  const previous = await cms.findGlobal({ slug: 'site-settings' })
+  try {
+    await cms.updateGlobal({ slug: 'site-settings', data: { contacts: [{ name: 'Tên có thể bỏ', phone: '0912345678', enabled: true, zaloEnabled: true }] } })
+    expect((await page.request.post('/api/users/login', { data: { email, password } })).ok()).toBeTruthy()
+    await page.goto('/admin/globals/site-settings')
+    const name = page.getByLabel('Tên hiển thị', { exact: true }).first()
+    await name.fill('')
+    const saved = page.waitForResponse((response) => response.url().includes('/api/globals/site-settings') && response.request().method() === 'POST')
+    await page.getByRole('button', { name: /Lưu|Save/ }).last().click()
+    expect((await saved).ok()).toBeTruthy()
+    await page.reload()
+    await expect(name).toHaveValue('')
+    const settings = await cms.findGlobal({ slug: 'site-settings' })
+    expect(settings.contacts?.[0].name || '').toBe('')
+    await cms.updateGlobal({ slug: 'site-settings', data: { contacts: [{ ...settings.contacts![0], name: null }] } })
+    await page.goto('/')
+    await expect(page.locator('footer').getByRole('link', { name: '0912345678', exact: true })).toHaveAttribute('href', 'tel:0912345678')
+    await page.locator('.contact-buttons').getByRole('button', { name: 'Gọi tư vấn', exact: true }).click()
+    await expect(page.getByRole('dialog').getByRole('link', { name: '0912345678', exact: true })).toHaveAttribute('href', 'tel:0912345678')
+    await page.keyboard.press('Escape')
+    await page.locator('.contact-buttons').getByRole('button', { name: 'Chat Zalo', exact: true }).click()
+    await expect(page.getByRole('dialog').getByRole('link', { name: '0912345678', exact: true })).toHaveAttribute('href', 'https://zalo.me/0912345678')
+    await page.goto('/lien-he')
+    await expect(page.locator('.support-contact').getByRole('link', { name: '0912345678', exact: true })).toHaveAttribute('href', 'tel:0912345678')
+  } finally {
+    await cms.updateGlobal({ slug: 'site-settings', data: { contacts: previous.contacts } })
+  }
+})
+
 test('chooses the matching Zalo link and telephone, with keyboard dismissal', async ({ page, context }) => {
   await context.route('https://zalo.me/**', (route) => route.fulfill({ status: 200, body: 'Test contact target' }))
   await page.goto('/')
@@ -211,19 +236,19 @@ test('each card changes regional price independently and keeps the selection on 
   await page.goto('/')
   const card = page.locator('.package-card').filter({ has: page.getByRole('heading', { name: 'NETVT1', exact: true }) })
   const secondCard = page.locator('.package-card').filter({ has: page.getByRole('heading', { name: 'NETVT2', exact: true }) })
-  await card.getByRole('combobox', { name: 'Tỉnh / thành phố lắp đặt' }).selectOption('da-nang')
-  await secondCard.getByRole('combobox', { name: 'Tỉnh / thành phố lắp đặt' }).selectOption('da-nang')
+  await card.getByRole('radio', { name: 'Các tỉnh khác', exact: true }).check()
+  await secondCard.getByRole('radio', { name: 'Các tỉnh khác', exact: true }).check()
   await expect(card.locator('.price')).toContainText('195.000')
-  await card.getByRole('combobox', { name: 'Tỉnh / thành phố lắp đặt' }).selectOption('ha-noi')
+  await card.getByRole('radio', { name: 'Hà Nội & TP.HCM', exact: true }).check()
   await expect(card.locator('.price')).toContainText('235.000')
   await expect(secondCard.locator('.price')).toContainText('240.000')
   await card.getByRole('link', { name: /Khám phá chi tiết/ }).click()
-  await expect(page).toHaveURL(/khu-vuc=ha-noi/)
+  await expect(page).toHaveURL(/khu-vuc=metro/)
   await expect(page.locator('.price-details')).toContainText('235.000')
-  await page.locator('.article-prices').getByRole('combobox').selectOption('da-nang')
+  await page.locator('.article-prices').getByRole('radio', { name: 'Các tỉnh khác', exact: true }).check()
   await expect(page.locator('.price-details')).toContainText('195.000')
-  await page.goto('/internet/giga1?khu-vuc=other')
-  await expect(page.locator('.article-prices')).toContainText('Chưa có giá cho khu vực này')
+  await page.goto('/internet/netvt1?khu-vuc=other')
+  await expect(page.locator('.price-details')).toContainText('195.000')
 })
 
 test('province pages use local pricing, keep the province in details and registration, and have canonical URLs', async ({ page, request }) => {
@@ -234,17 +259,17 @@ test('province pages use local pricing, keep the province in details and registr
     expect(new URL((await page.locator('link[rel="canonical"]').getAttribute('href'))!).pathname).toBe(`/internet/khu-vuc/${slug}`)
     const card = page.locator('.package-card').filter({ has: page.getByRole('heading', { name: 'NETVT1', exact: true }) })
     await expect(card.locator('.price')).toContainText(price)
-    await expect(card.locator('.package-province')).toContainText(name)
+    await expect(card.locator('.package-province').first()).toContainText(name)
     await expect(card.getByRole('link', { name: /Khám phá chi tiết/ })).toHaveAttribute('href', `/internet/netvt1?khu-vuc=${slug}`)
     await expect(page.locator('main')).not.toContainText(/metro|Tỉnh\s*\/\s*thành khác/)
   }
-  await expect(page.locator('#ultra .package-card').first().locator('.price')).toHaveText('Liên hệ')
+  await expect(page.locator('#ultra')).toHaveCount(0)
   const card = page.locator('.package-card').filter({ has: page.getByRole('heading', { name: 'NETVT1', exact: true }) })
   await card.getByRole('link', { name: /Khám phá chi tiết/ }).click()
-  await expect(page.locator('.article-prices').getByRole('combobox')).toHaveValue('da-nang')
+  await expect(page.locator('.article-prices').getByRole('radio', { name: 'Các tỉnh khác', exact: true })).toBeChecked()
   await expect(page.locator('.price-details')).toContainText('195.000')
   await page.reload()
-  await expect(page.locator('.article-prices').getByRole('combobox')).toHaveValue('da-nang')
+  await expect(page.locator('.article-prices').getByRole('radio', { name: 'Các tỉnh khác', exact: true })).toBeChecked()
   await page.getByRole('button', { name: 'Đăng ký gói NETVT1', exact: true }).click()
   await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Tỉnh / thành phố *', exact: true })).toHaveValue('48')
   await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Phường / xã *', exact: true })).toBeEnabled()
@@ -260,11 +285,11 @@ test('province pages use local pricing, keep the province in details and registr
 })
 
 test('a registration is attached to the selected package and visible to admin', async ({ page }) => {
-  await page.goto('/internet/meshvt1-cam1?khu-vuc=other')
+  await page.goto('/internet/meshvt1?khu-vuc=da-nang')
   await expect(page.locator('.consultation-form')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Đăng ký gói MESHVT1_CAM1' }).click()
+  await page.getByRole('button', { name: 'Đăng ký gói MESHVT1', exact: true }).click()
   const dialog = page.getByRole('dialog')
-  await expect(dialog.locator('.registration-package')).toContainText('MESHVT1_CAM1')
+  await expect(dialog.locator('.registration-package')).toContainText('MESHVT1')
   await page.getByLabel('Họ tên', { exact: true }).fill('Showcase browser test')
   await page.getByLabel('Số điện thoại *', { exact: true }).fill('0933333333')
   await page.getByRole('combobox', { name: 'Tỉnh / thành phố *', exact: true }).selectOption('48')
@@ -284,7 +309,7 @@ test('a registration is attached to the selected package and visible to admin', 
   expect(leads.docs[0].addressLine).toBe('12 Đường thử nghiệm')
   expect(leads.docs[0].area).toBe(`12 Đường thử nghiệm, ${ward.name}, ${leads.docs[0].provinceName}`)
   const selectedPackage = leads.docs[0].package
-  expect(typeof selectedPackage === 'object' && selectedPackage?.slug).toBe('meshvt1-cam1')
+  expect(typeof selectedPackage === 'object' && selectedPackage?.slug).toBe('meshvt1')
 })
 
 test('shared registration modal resets package and dependent wards, retries loading and restores focus', async ({ page }) => {
@@ -359,7 +384,7 @@ test('admin creates and edits grouped packages, prices and rich detail; public w
   expect(loggedIn.ok()).toBeTruthy()
   const { token } = await loggedIn.json()
   const headers = { Authorization: `JWT ${token}` }
-  const list = await request.get('/api/packages?limit=100', { headers })
+  const list = await request.get('/api/packages?limit=100&where[status][equals]=published', { headers })
   const packages = await list.json()
   expect(packages.totalDocs).toBe(expectedPackages.length)
   expect((await request.patch(`/api/packages/${packages.docs[0].id}`, { data: { name: 'Must not change' } })).status()).toBe(403)
@@ -393,7 +418,7 @@ test('admin creates and edits grouped packages, prices and rich detail; public w
   await page.goto('/internet/browser-test-package')
   await expect(page.locator('.package-article')).toContainText('Nội dung được sửa trong trình soạn thảo')
   await expect(page.locator('.price-details')).toContainText('315.000')
-  await page.locator('.article-prices').getByRole('combobox').selectOption('da-nang')
+  await page.locator('.article-prices').getByRole('radio', { name: 'Các tỉnh khác', exact: true }).check()
   await expect(page.locator('.price-details')).toContainText('250.000')
   await page.goto('/')
   await expect(page.locator('#mesh .package-card').filter({ hasText: 'BROWSER TEST' })).toBeVisible()
@@ -421,8 +446,8 @@ test('mobile page and contact selector stay inside the viewport', async ({ page 
   await page.locator('.contact-buttons').getByRole('button', { name: /Chat Zalo/ }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
   await page.getByRole('button', { name: 'Đóng', exact: true }).click()
-  await page.goto('/internet/giga4')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gói Internet GIGA4')
+  await page.goto('/internet/meshvt3-truyen-hinh-box')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Gói Internet MESHVT3 + TV có đầu thu')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
   await page.screenshot({ path: 'test-results/detail-mobile.png', fullPage: true })
 })

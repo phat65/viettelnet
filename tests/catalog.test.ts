@@ -12,5 +12,5 @@ test('contains each package in seccondmove exactly once, with its listed price',
   for (const [, name, price] of rows) {
     assert.equal(catalog.find((entry) => entry.name === name)?.price, Number(price) * 1000, name)
   }
-  assert.deepEqual(catalogGroups.map((group) => catalog.filter((entry) => entry.group === group.id).length), [2, 3, 3, 4, 2, 4])
+  assert.deepEqual(catalogGroups.map((group) => catalog.filter((entry) => entry.group === group.id).length), [2, 3, 3, 4, 2, 4, 0, 0])
 })

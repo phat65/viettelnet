@@ -53,7 +53,7 @@ export async function SupportPage({ kind }: { kind: PageKind }) {
       {organization?.workingHours && <p>Giờ tư vấn: {organization.workingHours}</p>}
       {contacts.map((person, index) => {
         const zalo = contactZaloUrl(person)
-        return <div className="support-person" key={person.id || index}><strong>{person.name}</strong><a href={`tel:${normalizePhone(person.phone)}`}>{person.phone}</a>{zalo && <a href={zalo} target="_blank" rel="noopener noreferrer">Nhắn Zalo</a>}</div>
+        return <div className="support-person" key={person.id || index}>{person.name?.trim() && <strong>{person.name.trim()}</strong>}<a href={`tel:${normalizePhone(person.phone)}`}>{person.phone}</a>{zalo && <a href={zalo} target="_blank" rel="noopener noreferrer">Nhắn Zalo</a>}</div>
       })}
       <RegistrationButton className="button">Đăng ký tư vấn</RegistrationButton>
     </section>

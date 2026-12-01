@@ -420,6 +420,10 @@ html { scroll-padding-top: 88px; }
 .catalog-section--offers .section-heading h2, .catalog-section--individual .section-heading h2 { border: 0; padding-left: 0; }
 .catalog-section--offers .section-heading p, .catalog-section--individual .section-heading p { color: #ffe5e8; }
 .catalog-section--ultra .section-heading p { color: #666; }
+.tv-package-section + .tv-package-section { margin-top: 36px; padding-top: 32px; border-top: 1px solid var(--line); }
+.tv-package-heading { margin-bottom: 16px; }
+.tv-package-heading h3 { margin: 0 0 8px; color: var(--red); font-size: clamp(20px, 2vw, 24px); }
+.tv-package-heading p { margin: 0; color: var(--muted); font-size: 14px; }
 .package-grid, .package-grid--2, .package-grid--4 { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .package-grid--2 { grid-template-columns: repeat(3,minmax(0,1fr)); max-width: none; }
 .package-grid--carousel { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 3); overflow-x: auto; padding-bottom: 16px; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #eca4ac transparent; }
@@ -436,7 +440,7 @@ html { scroll-padding-top: 88px; }
 .package-illustration:hover img { transform: translateY(-3px); }
 .package-illustration svg { filter: drop-shadow(0 7px 5px #ea1a3933); }
 .package-card-body { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid #fff9; border-radius: 32px; background: #fffcfbed; }
-.package-name-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e6d9d7; padding-bottom: 14px; margin-bottom: 12px; }
+.package-name-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #e6d9d7; padding-bottom: 14px; margin-bottom: 12px; }
 .package-card h3, .package-grid--4 .package-card h3 { font-size: 20px; margin: 0; border-left: 3px solid var(--red); padding-left: 8px; letter-spacing: normal; overflow-wrap: anywhere; }
 .package-bandwidth { font-family: "Sarabun",sans-serif; font-size: 14px; white-space: nowrap; font-weight: 700; }
 .package-utilities { min-height: 64px; flex: 1; }
@@ -449,6 +453,14 @@ html { scroll-padding-top: 88px; }
 .province-picker label { font-size: 13px; color: var(--muted); }
 .province-picker select { width: 100%; min-width: 0; min-height: 44px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink); font: inherit; }
 .province-picker select:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.region-picker { border: 0; min-width: 0; padding: 0; margin: 10px 0 8px; display: flex; flex-wrap: wrap; gap: 0 12px; }
+.region-picker legend { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.region-picker label { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; min-height: 30px; cursor: pointer; }
+.region-picker input { accent-color: var(--red); width: 16px; height: 16px; margin: 0; flex-shrink: 0; }
+.region-picker input:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.package-card .region-picker { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 10px 0 12px; }
+.package-card .region-picker label { min-height: 32px; }
+.article-prices .region-picker label { font-size: 15px; }
 .package-province { margin: 12px 0; font-size: 14px; }
 .installation-steps { padding-left: 24px; line-height: 1.7; list-style: decimal; }
 .installation-steps li { margin-bottom: 12px; }

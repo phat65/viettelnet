@@ -68,6 +68,10 @@ pnpm generate:importmap
 pnpm dev
 ```
 
+`pnpm dev` tắt lời nhắc nâng cấp tự động của Next.js trong môi trường development,
+để tiến trình không bị dừng khi chạy qua agent. Không cần cập nhật dependency để khởi động dev.
+Build production vẫn giữ nhắc nâng cấp bảo mật; thiết lập này không vá lỗ hổng của phiên bản đang dùng.
+
 - Website: `http://localhost:3000`.
 - Quản trị: `http://localhost:3000/admin`.
 - Database mới cần điền `BOOTSTRAP_ADMIN_EMAIL` và `BOOTSTRAP_ADMIN_PASSWORD` trong `.env` trước khi chạy migration. Migration tạo đúng một quản trị viên bằng cơ chế hash mật khẩu của Payload. Nếu đã có tài khoản, giữ nguyên tất cả tài khoản/mật khẩu và bỏ qua seed. Xem [hướng dẫn bootstrap admin](docs/bootstrap-admin.md).

@@ -8,6 +8,10 @@ import * as migration_20261022_000000_bootstrap_admin from './20261022_000000_bo
 import * as migration_20261026_175832_editable_site_content from './20261026_175832_editable_site_content';
 import * as migration_20261028_160000_photo_catalog from './20261028_160000_photo_catalog';
 import * as migration_20261028_234000_remove_storage_packages from './20261028_234000_remove_storage_packages';
+import * as migration_20261130_155214_viettel_home_schema from './20261130_155214_viettel_home_schema';
+import * as migration_20261130_160000_viettel_home_catalog from './20261130_160000_viettel_home_catalog';
+import * as migration_20261201_064656_optional_contact_name from './20261201_064656_optional_contact_name';
+import * as migration_20261201_140000_two_region_copy from './20261201_140000_two_region_copy';
 
 export const migrations = [
   {
@@ -48,7 +52,7 @@ export const migrations = [
   {
     up: migration_20261026_175832_editable_site_content.up,
     down: migration_20261026_175832_editable_site_content.down,
-    name: '20261026_175832_editable_site_content'
+    name: '20261026_175832_editable_site_content',
   },
   {
     up: migration_20261028_160000_photo_catalog.up,
@@ -59,5 +63,25 @@ export const migrations = [
     up: migration_20261028_234000_remove_storage_packages.up,
     down: migration_20261028_234000_remove_storage_packages.down,
     name: '20261028_234000_remove_storage_packages',
+  },
+  {
+    up: migration_20261130_155214_viettel_home_schema.up,
+    down: migration_20261130_155214_viettel_home_schema.down,
+    name: '20261130_155214_viettel_home_schema',
+  },
+  {
+    up: migration_20261130_160000_viettel_home_catalog.up,
+    down: migration_20261130_160000_viettel_home_catalog.down,
+    name: '20261130_160000_viettel_home_catalog',
+  },
+  {
+    up: migration_20261201_064656_optional_contact_name.up,
+    down: migration_20261201_064656_optional_contact_name.down,
+    name: '20261201_064656_optional_contact_name',
+  },
+  {
+    up: migration_20261201_140000_two_region_copy.up,
+    down: migration_20261201_140000_two_region_copy.down,
+    name: '20261201_140000_two_region_copy'
   },
 ];

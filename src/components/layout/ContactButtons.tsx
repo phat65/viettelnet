@@ -26,8 +26,8 @@ export function ContactButtons({ contacts, inline = false }: { contacts?: Contac
         {options.map((person, index) => <a key={person.id ?? `${person.phone}-${index}`} className="contact-option"
           href={channel === 'zalo' ? contactZaloUrl(person)! : `tel:${normalizePhone(person.phone)}`}
           target={channel === 'zalo' ? '_blank' : undefined} rel={channel === 'zalo' ? 'noopener noreferrer' : undefined}>
-          <span className="contact-avatar">{person.name.charAt(0).toUpperCase()}</span>
-          <span><strong>{person.name}</strong><span>{person.phone}</span></span>
+          <span className="contact-avatar" aria-hidden="true">{person.name?.trim() ? person.name.trim().charAt(0).toUpperCase() : <Icon name="phone" />}</span>
+          <span><strong>{person.name?.trim() || person.phone}</strong>{person.name?.trim() && <span>{person.phone}</span>}</span>
           <Icon name={channel === 'zalo' ? 'chat' : 'phone'} />
         </a>)}
       </div>

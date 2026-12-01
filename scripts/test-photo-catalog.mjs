@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { appendFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 
 const container = `viettel-catalog-test-${Date.now()}`
@@ -36,18 +36,29 @@ try {
   if (!ready) throw new Error('Isolated PostgreSQL did not become ready.')
   console.log('Running the complete migration chain on an empty database.')
   console.log(await run(process.execPath, ['node_modules/payload/bin.js', 'migrate']))
-  console.log('Verifying prices, repeatability and preservation of administrator edits.')
-  console.log(await run(process.execPath, ['--import', 'tsx', 'scripts/verify-photo-catalog.ts']))
+  console.log('Verifying source prices, repeatability, archived packages and customer relations.')
+  console.log(await run(process.execPath, ['--import', 'tsx', 'scripts/verify-home-catalog.ts']))
   console.log('Verifying the migration runner skips completed migrations.')
   console.log(await run(process.execPath, ['node_modules/payload/bin.js', 'migrate']))
   console.log('Starting the test website on port 3100.')
   writeFileSync('catalog-test-server.log', '')
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--webpack', '-p', '3100'], { env: { ...env, NODE_ENV: 'development' }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
-  server.stdout.on('data', (data) => appendFileSync('catalog-test-server.log', redact(data.toString())))
-  server.stderr.on('data', (data) => appendFileSync('catalog-test-server.log', redact(data.toString())))
+  const startServer = () => {
+    const child = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--webpack', '-p', '3100'], { env: { ...env, NODE_ENV: 'development' }, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    child.stdout.on('data', (data) => appendFileSync('catalog-test-server.log', redact(data.toString())))
+    child.stderr.on('data', (data) => appendFileSync('catalog-test-server.log', redact(data.toString())))
+    return child
+  }
+  server = startServer()
+  let retriedReminder = false
   let webReady = false
   for (let attempt = 0; attempt < 90; attempt++) {
-    if (server.exitCode != null) throw new Error('Test website exited; see catalog-test-server.log.')
+    if (server.exitCode != null) {
+      if (!retriedReminder && readFileSync('catalog-test-server.log', 'utf8').includes('Retry the same command to continue')) {
+        console.log('Next.js displayed its upgrade reminder; retrying the same dev command once as directed.')
+        retriedReminder = true
+        server = startServer()
+      } else throw new Error('Test website exited; see catalog-test-server.log.')
+    }
     try { if ((await fetch('http://localhost:3100/api/health', { signal: AbortSignal.timeout(2000) })).ok) { webReady = true; break } } catch {}
     await delay(1000)
   }

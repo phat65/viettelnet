@@ -56,7 +56,10 @@ export function ConsultationForm({ packageId, packageName, provinceCode, onClose
     </label>
     <label className="field" htmlFor={`${formId}-province`}><span className="sr-only">Tỉnh / thành phố *</span>
       <select id={`${formId}-province`} name="provinceCode" required value={province} autoComplete="address-level1"
-        onChange={event => { setProvince(event.target.value); setWard(''); setWards([]); setLocationError(''); setLoading(Boolean(event.target.value)) }}>
+        onChange={event => {
+          if (event.target.value === province) return
+          setProvince(event.target.value); setWard(''); setWards([]); setLocationError(''); setLoading(Boolean(event.target.value))
+        }}>
         <option value="" disabled>Chọn tỉnh/thành phố *</option>
         {provinces.map(item => <option key={item.code} value={item.code}>{item.name}</option>)}
       </select>

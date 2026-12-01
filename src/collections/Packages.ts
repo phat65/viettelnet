@@ -34,6 +34,7 @@ export const Packages: CollectionConfig = {
       ],
     },
     { name: 'speed', label: 'Tốc độ (Mbps)', type: 'number', min: 0, required: true, admin: { description: 'Nhập 0 cho Camera/Cloud bán riêng, không bao gồm đường truyền Internet.' } },
+    { name: 'speedMax', label: 'Tốc độ tối đa (Mbps)', type: 'number', min: 0, validate: (value: unknown, { siblingData }: { siblingData?: { speed?: number } }) => value == null || (typeof value === 'number' && value >= (siblingData?.speed ?? 0)) || 'Tốc độ tối đa phải lớn hơn hoặc bằng tốc độ cơ bản.' },
     { name: 'priceUnit', label: 'Đơn vị giá', type: 'text', defaultValue: '/tháng', maxLength: 32, admin: { description: 'Ví dụ /tháng, /tháng/camera hoặc /bộ. Ghi rõ thời hạn Cloud trong thiết bị/dịch vụ đi kèm.' } },
     { name: 'image', label: 'Ảnh minh họa', type: 'upload', relationTo: 'media' },
     {
@@ -45,6 +46,8 @@ export const Packages: CollectionConfig = {
             { label: 'Giá giới thiệu (xác nhận theo địa chỉ)', value: 'reference' },
             { label: 'Hà Nội & TP.HCM', value: 'metro' },
             { label: 'Tỉnh / thành khác', value: 'other' },
+            { label: 'Nội thành Hà Nội', value: 'hanoi_inner' },
+            { label: 'Ngoại thành Hà Nội & các tỉnh/thành', value: 'hanoi_outer_provinces' },
           ],
         },
         { name: 'monthlyPrice', label: 'Giá theo kỳ (VNĐ)', type: 'number', min: 0, required: true },
@@ -67,6 +70,10 @@ export const Packages: CollectionConfig = {
     { name: 'conditions', label: 'Điều kiện áp dụng', type: 'textarea', required: true },
     { name: 'seoTitle', label: 'Tiêu đề SEO', type: 'text' },
     { name: 'seoDescription', label: 'Mô tả SEO', type: 'textarea', maxLength: 180 },
+    { name: 'sourceUrl', label: 'Nguồn bảng giá', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'detailSourceUrl', label: 'Nguồn tham khảo bài chi tiết', type: 'text', admin: { position: 'sidebar' } },
+    { name: 'sourceCheckedAt', label: 'Ngày đối chiếu nguồn', type: 'date', admin: { position: 'sidebar' } },
+    { name: 'sourceNotes', label: 'Ghi chú đối chiếu nguồn', type: 'textarea', admin: { description: 'Ghi lại khác biệt giữa nguồn, thông số chưa rõ và cách biên soạn; không hiển thị cho khách hàng.' } },
     { name: 'sortOrder', label: 'Thứ tự', type: 'number', defaultValue: 0, admin: { position: 'sidebar' } },
     {
       name: 'status', label: 'Hiển thị', type: 'select', defaultValue: 'draft', required: true,

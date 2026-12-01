@@ -25,7 +25,7 @@ export const SiteSettings: GlobalConfig = {
       labels: { singular: 'Người liên hệ', plural: 'Người liên hệ' },
       admin: { description: 'Có thể thêm nhiều số. Thứ tự ở đây cũng là thứ tự hiển thị trên website.' },
       fields: [
-        { name: 'name', label: 'Tên hiển thị', type: 'text', required: true, maxLength: 80 },
+        { name: 'name', label: 'Tên hiển thị', type: 'text', maxLength: 80, admin: { description: 'Không bắt buộc. Để trống để chỉ hiển thị số điện thoại.' } },
         { name: 'phone', label: 'Số điện thoại', type: 'text', required: true,
           validate: (value: unknown) => typeof value === 'string' && validContactPhone(value) || 'Nhập số điện thoại Việt Nam hợp lệ.' },
         { name: 'zaloEnabled', label: 'Cho phép liên hệ Zalo', type: 'checkbox', defaultValue: true },

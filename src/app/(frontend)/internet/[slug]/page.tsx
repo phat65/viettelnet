@@ -5,7 +5,7 @@ import { groupFromSlug, packagePath } from '@/lib/catalogRoutes'
 import { CatalogLanding, catalogMetadata } from '@/components/packages/CatalogLanding'
 import { PackageDetailView } from '@/components/packages/PackageDetailView'
 import { PackageArticle } from '@/components/packages/PackageArticle'
-import { defaultProvince, provinceFromSlug } from '@/lib/provinces'
+import { provinceFromSlug } from '@/lib/provinces'
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ 'khu-vuc'?: string | string[] }> }
 
@@ -27,11 +27,12 @@ export default async function InternetContentPage({ params, searchParams }: Prop
   if (group) return <CatalogLanding groupId={group.id} />
   const item = await getPackage(slug)
   if (!item) notFound()
-  const query = (await searchParams)['khu-vuc']
+  const queryParams = await searchParams
+  const query = queryParams['khu-vuc']
   const selected = typeof query === 'string' ? query : undefined
-  // Preserve old shared links without assigning an arbitrary province to "other".
-  const province = provinceFromSlug(selected) || (selected === 'other' ? undefined : defaultProvince)
-  const region = province?.region || 'other'
+  // Group selections do not imply a specific installation province.
+  const province = provinceFromSlug(selected)
+  const region = province?.region || (selected === 'other' ? 'other' : 'metro')
   return <div className="container detail-page">
     <PackageDetailView key={`${item.id}-${selected || ''}`} item={item} initialRegion={region} initialProvinceSlug={province?.slug}><PackageArticle item={item} /></PackageDetailView>
   </div>

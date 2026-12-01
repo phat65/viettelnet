@@ -1,6 +1,6 @@
 export type Contact = {
   id?: string | null
-  name: string
+  name?: string | null
   phone: string
   zaloUrl?: string | null
   zaloEnabled?: boolean | null

@@ -14,10 +14,10 @@ export function Footer({ settings }: { settings: SiteSetting }) {
         {settings.organization?.email && <a href={`mailto:${settings.organization.email}`}>{settings.organization.email}</a>}
         {settings.organization?.workingHours && <p>{settings.organization.workingHours}</p>}
       </div>
-      <div><h3>Khám phá</h3><Link href="/internet">Gói Internet</Link><Link href="/internet/tv360">Internet + TV360</Link><Link href="/internet/camera">Internet + Camera</Link></div>
+      <div><h3>Khám phá</h3><Link href="/internet">Gói Internet</Link><Link href="/internet/tv360">Internet + Truyền hình</Link><Link href="/internet/doanh-nghiep">Internet doanh nghiệp</Link><Link href="/internet/nha-tro">Internet nhà trọ</Link></div>
       <div><h3>Hỗ trợ lắp đặt</h3>
         <Link href="/gioi-thieu">Giới thiệu</Link><Link href="/lien-he">Liên hệ</Link><Link href="/chinh-sach-bao-mat">Chính sách bảo mật</Link>
-        {contacts.length ? contacts.map((person, index) => <a key={person.id ?? index} href={`tel:${normalizePhone(person.phone)}`}>{person.name} · {person.phone}</a>)
+        {contacts.length ? contacts.map((person, index) => <a key={person.id ?? index} href={`tel:${normalizePhone(person.phone)}`}>{person.name?.trim() && `${person.name.trim()} · `}{person.phone}</a>)
           : <RegistrationButton className="footer-consultation">Để lại thông tin tư vấn</RegistrationButton>}
       </div>
     </div>

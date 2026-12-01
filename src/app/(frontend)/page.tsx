@@ -7,7 +7,7 @@ import { FrequentlyAskedQuestions } from '@/components/layout/FrequentlyAskedQue
 import { Icon } from '@/components/ui/Icon'
 
 const title = 'Lắp mạng Viettel, Internet WiFi & TV360 | Viettelnet'
-const description = 'Xem các gói Internet Viettel, TV360, Camera và Mesh WiFi. So sánh giá theo khu vực, thiết bị đi kèm và đăng ký tư vấn lắp đặt tại địa chỉ của bạn.'
+const description = 'Xem gói Internet Viettel, Mesh WiFi, truyền hình có/không đầu thu, doanh nghiệp và nhà trọ. So sánh giá theo khu vực và đăng ký tư vấn lắp đặt.'
 
 export const metadata: Metadata = {
   title: { absolute: title },

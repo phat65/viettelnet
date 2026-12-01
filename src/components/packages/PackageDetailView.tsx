@@ -4,23 +4,25 @@ import { useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import type { Package } from '@/payload-types'
 import { money, type Region } from '@/lib/format'
-import { packagePrice, packagePriceUnit } from '@/lib/packagePresentation'
+import { packagePrice, packagePriceUnit, packageSpeed } from '@/lib/packagePresentation'
 import { catalogGroups } from '@/data/catalog'
 import { RegistrationButton } from '@/components/forms/RegistrationButton'
-import { ProvincePicker } from './ProvincePicker'
+import { RegionPicker } from './RegionPicker'
 import { provinceFromSlug, provincePath } from '@/lib/provinces'
 import { groupPath, internetPath } from '@/lib/catalogRoutes'
 
 export function PackageDetailView({ item, initialRegion, initialProvinceSlug, children }: { item: Package; initialRegion: Region; initialProvinceSlug?: string; children: ReactNode }) {
-  const [provinceSlug, setProvinceSlug] = useState(initialProvinceSlug || '')
+  const [provinceSlug, setProvinceSlug] = useState(initialProvinceSlug || initialRegion)
   const province = provinceFromSlug(provinceSlug)
-  const region = province?.region || initialRegion
+  const region = province?.region || (provinceSlug === 'other' ? 'other' : 'metro')
   const price = packagePrice(item, region)
   const group = catalogGroups.find((entry) => entry.id === item.catalogGroup)
-  function chooseProvince(value: string) {
+  function chooseRegion(selected: Region) {
+    const value = provinceFromSlug(initialProvinceSlug)?.region === selected ? initialProvinceSlug! : selected
     setProvinceSlug(value)
     const url = new URL(window.location.href)
     url.searchParams.set('khu-vuc', value)
+    url.searchParams.delete('pham-vi')
     window.history.replaceState(null, '', url)
   }
   return <>
@@ -32,11 +34,11 @@ export function PackageDetailView({ item, initialRegion, initialProvinceSlug, ch
         {item.image && typeof item.image === 'object' && item.image.url && <img className="article-image" src={item.image.url} alt={item.image.alt} />}
         <p>{item.description}</p>
         <h2>Thông tin gói {item.name}</h2>
-        <ul><li>Tên gói: <strong>{item.name}</strong></li>{item.speed > 0 && <li>Tốc độ: <strong>{item.speed} Mbps</strong></li>}
+        <ul><li>Tên gói: <strong>{item.name}</strong></li>{item.speed > 0 && <li>Tốc độ: <strong>{packageSpeed(item)}</strong></li>}
           {item.equipment?.map((equipment, index) => <li key={equipment.id || index}>{equipment.name}</li>)}
         </ul>
         <section className="article-prices"><h2>Giá gói {item.name}{province ? ` tại ${province.name}` : ' theo khu vực'}</h2>
-          <ProvincePicker value={provinceSlug} onChange={chooseProvince} />
+          <RegionPicker value={region} onChange={chooseRegion} />
           {price ? <dl className="price-details" aria-live="polite">
             <div><dt>{price.region === 'reference' ? 'Giá tham khảo' : 'Giá gói'} {packagePriceUnit(item)}</dt><dd>{money(price.monthlyPrice)}</dd></div>
             <div><dt>Phí hòa mạng</dt><dd>{price.activationFee == null ? 'Xác nhận khi tư vấn' : money(price.activationFee)}</dd></div>

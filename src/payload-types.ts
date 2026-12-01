@@ -163,7 +163,7 @@ export interface User {
 export interface Package {
   id: number;
   name: string;
-  catalogGroup: 'offers' | 'individual' | 'entertainment' | 'camera' | 'mesh' | 'ultra';
+  catalogGroup: 'offers' | 'individual' | 'entertainment' | 'camera' | 'mesh' | 'ultra' | 'business' | 'boarding';
   /**
    * Ví dụ netvt1 → /internet/netvt1. Giữ nguyên đường dẫn sau khi xuất bản để không làm mất liên kết cũ.
    */
@@ -173,13 +173,14 @@ export interface Package {
    * Nhập 0 cho Camera/Cloud bán riêng, không bao gồm đường truyền Internet.
    */
   speed: number;
+  speedMax?: number | null;
   /**
    * Ví dụ /tháng, /tháng/camera hoặc /bộ. Ghi rõ thời hạn Cloud trong thiết bị/dịch vụ đi kèm.
    */
   priceUnit?: string | null;
   image?: (number | null) | Media;
   prices: {
-    region: 'reference' | 'metro' | 'other';
+    region: 'reference' | 'metro' | 'other' | 'hanoi_inner' | 'hanoi_outer_provinces';
     monthlyPrice: number;
     installationFee?: number | null;
     activationFee?: number | null;
@@ -214,6 +215,13 @@ export interface Package {
   conditions: string;
   seoTitle?: string | null;
   seoDescription?: string | null;
+  sourceUrl?: string | null;
+  detailSourceUrl?: string | null;
+  sourceCheckedAt?: string | null;
+  /**
+   * Ghi lại khác biệt giữa nguồn, thông số chưa rõ và cách biên soạn; không hiển thị cho khách hàng.
+   */
+  sourceNotes?: string | null;
   sortOrder?: number | null;
   status: 'draft' | 'published';
   updatedAt: string;
@@ -390,6 +398,7 @@ export interface PackagesSelect<T extends boolean = true> {
   slug?: T;
   category?: T;
   speed?: T;
+  speedMax?: T;
   priceUnit?: T;
   image?: T;
   prices?:
@@ -413,6 +422,10 @@ export interface PackagesSelect<T extends boolean = true> {
   conditions?: T;
   seoTitle?: T;
   seoDescription?: T;
+  sourceUrl?: T;
+  detailSourceUrl?: T;
+  sourceCheckedAt?: T;
+  sourceNotes?: T;
   sortOrder?: T;
   status?: T;
   updatedAt?: T;
@@ -597,7 +610,10 @@ export interface SiteSetting {
    */
   contacts?:
     | {
-        name: string;
+        /**
+         * Không bắt buộc. Để trống để chỉ hiển thị số điện thoại.
+         */
+        name?: string | null;
         phone: string;
         zaloEnabled?: boolean | null;
         /**
@@ -843,6 +859,68 @@ export interface CatalogContent {
     seoTitle?: string | null;
     seoDescription?: string | null;
   };
+  business?: {
+    heading?: string | null;
+    intro?: string | null;
+    /**
+     * Hiển thị dưới danh sách gói. Không cần nhập lại bảng giá.
+     */
+    advice?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    faq?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+  };
+  boarding?: {
+    heading?: string | null;
+    intro?: string | null;
+    /**
+     * Hiển thị dưới danh sách gói. Không cần nhập lại bảng giá.
+     */
+    advice?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    faq?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1004,6 +1082,38 @@ export interface CatalogContentSelect<T extends boolean = true> {
         seoDescription?: T;
       };
   ultra?:
+    | T
+    | {
+        heading?: T;
+        intro?: T;
+        advice?: T;
+        faq?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        seoTitle?: T;
+        seoDescription?: T;
+      };
+  business?:
+    | T
+    | {
+        heading?: T;
+        intro?: T;
+        advice?: T;
+        faq?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        seoTitle?: T;
+        seoDescription?: T;
+      };
+  boarding?:
     | T
     | {
         heading?: T;

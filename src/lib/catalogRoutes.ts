@@ -1,6 +1,8 @@
 import { catalogGroups, type CatalogGroup } from '@/data/catalog'
 
 export const catalogRoutes: Record<CatalogGroup, { slug: string; title: string; guide: string }> = {
+  business: { slug: 'doanh-nghiep', title: 'Gói Internet Viettel cho doanh nghiệp', guide: 'So sánh các gói VIP theo băng thông và chi phí. Thông số cam kết, loại IP và phương án thiết bị được xác nhận khi khảo sát.' },
+  boarding: { slug: 'nha-tro', title: 'Gói Internet Viettel cho nhà trọ, nhà nghỉ', guide: 'Chọn PUB 25 hoặc PUB 50 theo số phòng. Cần khảo sát mặt bằng để xác định số điểm phát và vị trí lắp đặt.' },
   individual: { slug: 'ca-nhan', title: 'Gói Internet Viettel cho cá nhân và gia đình', guide: 'So sánh tốc độ và thiết bị đi kèm theo số người, số thiết bị thường dùng. Nếu nhà có nhiều phòng hoặc vật cản, cân nhắc gói có Mesh để mở rộng vùng phủ WiFi.' },
   entertainment: { slug: 'tv360', title: 'Gói Internet Viettel kèm truyền hình TV360', guide: 'Các gói dưới đây kết hợp Internet và truyền hình TV360. Kiểm tra tốc độ, thiết bị và nội dung dịch vụ đi kèm trên trang từng gói; quyền xem và ưu đãi được xác nhận khi đăng ký.' },
   camera: { slug: 'camera', title: 'Gói Internet Viettel kèm Camera', guide: 'So sánh các gói Internet có camera, tốc độ kết nối và thiết bị Mesh đi kèm. Vị trí lắp camera, nhu cầu lưu trữ và điều kiện sử dụng sẽ được tư vấn theo địa chỉ thực tế.' },
@@ -26,8 +28,7 @@ export const catalogNavigation = [
   { label: 'Trang chủ', href: '/' },
   { label: 'Internet', href: internetPath },
   { label: 'TV360', href: groupPath('entertainment') },
-  { label: 'Camera', href: groupPath('camera') },
   { label: 'Mesh WiFi', href: groupPath('mesh') },
-  { label: 'Ultra Speed', href: groupPath('ultra') },
-  { label: 'Ưu đãi', href: groupPath('offers') },
+  { label: 'Doanh nghiệp', href: groupPath('business') },
+  { label: 'Nhà trọ', href: groupPath('boarding') },
 ]
