@@ -1,30 +1,21 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import type { Package } from '@/payload-types'
-import { money, type Region } from '@/lib/format'
+import { money } from '@/lib/format'
 import { packagePrice, packagePriceUnit, packageSpeed } from '@/lib/packagePresentation'
 import { catalogGroups } from '@/data/catalog'
 import { RegistrationButton } from '@/components/forms/RegistrationButton'
 import { RegionPicker } from './RegionPicker'
-import { provinceFromSlug, provincePath } from '@/lib/provinces'
+import { provincePath } from '@/lib/provinces'
 import { groupPath, internetPath } from '@/lib/catalogRoutes'
+import { usePackageRegion } from './usePackageRegion'
 
-export function PackageDetailView({ item, initialRegion, initialProvinceSlug, children }: { item: Package; initialRegion: Region; initialProvinceSlug?: string; children: ReactNode }) {
-  const [provinceSlug, setProvinceSlug] = useState(initialProvinceSlug || initialRegion)
-  const province = provinceFromSlug(provinceSlug)
-  const region = province?.region || (provinceSlug === 'other' ? 'other' : 'metro')
+export function PackageDetailView({ item, children }: { item: Package; children: ReactNode }) {
+  const { region, province, selectRegion } = usePackageRegion(item.slug)
   const price = packagePrice(item, region)
   const group = catalogGroups.find((entry) => entry.id === item.catalogGroup)
-  function chooseRegion(selected: Region) {
-    const value = provinceFromSlug(initialProvinceSlug)?.region === selected ? initialProvinceSlug! : selected
-    setProvinceSlug(value)
-    const url = new URL(window.location.href)
-    url.searchParams.set('khu-vuc', value)
-    url.searchParams.delete('pham-vi')
-    window.history.replaceState(null, '', url)
-  }
   return <>
     <nav className="breadcrumbs" aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span aria-hidden="true">›</span><Link href={internetPath}>Internet</Link>{group && <><span aria-hidden="true">›</span><Link href={groupPath(group.id)}>{group.id === 'individual' ? 'Cá nhân' : group.label}</Link></>}<span aria-hidden="true">›</span><span aria-current="page">{item.name}</span></nav>
     {province && <p className="package-province">Khu vực lắp đặt: <Link href={provincePath(province.slug)}>{province.name}</Link></p>}
@@ -38,7 +29,7 @@ export function PackageDetailView({ item, initialRegion, initialProvinceSlug, ch
           {item.equipment?.map((equipment, index) => <li key={equipment.id || index}>{equipment.name}</li>)}
         </ul>
         <section className="article-prices"><h2>Giá gói {item.name}{province ? ` tại ${province.name}` : ' theo khu vực'}</h2>
-          <RegionPicker value={region} onChange={chooseRegion} />
+          <RegionPicker value={region} onChange={selectRegion} />
           {price ? <dl className="price-details" aria-live="polite">
             <div><dt>{price.region === 'reference' ? 'Giá tham khảo' : 'Giá gói'} {packagePriceUnit(item)}</dt><dd>{money(price.monthlyPrice)}</dd></div>
             <div><dt>Phí hòa mạng</dt><dd>{price.activationFee == null ? 'Xác nhận khi tư vấn' : money(price.activationFee)}</dd></div>

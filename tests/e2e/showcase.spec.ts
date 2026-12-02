@@ -74,7 +74,7 @@ test('category navigation, canonical URLs, sitemap and legacy redirects agree', 
   expect(redirect.status()).toBe(308)
   const target = new URL(redirect.headers().location, 'http://localhost:3100')
   expect(target.pathname).toBe('/internet/netvt1')
-  expect(target.searchParams.get('khu-vuc')).toBe('other')
+  expect(target.searchParams.has('khu-vuc')).toBe(false)
   expect(target.searchParams.get('utm_source')).toBe('legacy')
 
   await page.goto('/internet')
@@ -243,7 +243,7 @@ test('each card changes regional price independently and keeps the selection on 
   await expect(card.locator('.price')).toContainText('235.000')
   await expect(secondCard.locator('.price')).toContainText('240.000')
   await card.getByRole('link', { name: /Khám phá chi tiết/ }).click()
-  await expect(page).toHaveURL(/khu-vuc=metro/)
+  await expect(page).toHaveURL(/\/internet\/netvt1$/)
   await expect(page.locator('.price-details')).toContainText('235.000')
   await page.locator('.article-prices').getByRole('radio', { name: 'Các tỉnh khác', exact: true }).check()
   await expect(page.locator('.price-details')).toContainText('195.000')
@@ -260,7 +260,7 @@ test('province pages use local pricing, keep the province in details and registr
     const card = page.locator('.package-card').filter({ has: page.getByRole('heading', { name: 'NETVT1', exact: true }) })
     await expect(card.locator('.price')).toContainText(price)
     await expect(card.locator('.package-province').first()).toContainText(name)
-    await expect(card.getByRole('link', { name: /Khám phá chi tiết/ })).toHaveAttribute('href', `/internet/netvt1?khu-vuc=${slug}`)
+    await expect(card.getByRole('link', { name: /Khám phá chi tiết/ })).toHaveAttribute('href', '/internet/netvt1')
     await expect(page.locator('main')).not.toContainText(/metro|Tỉnh\s*\/\s*thành khác/)
   }
   await expect(page.locator('#ultra')).toHaveCount(0)

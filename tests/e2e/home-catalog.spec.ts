@@ -58,7 +58,7 @@ test('two region radios share the Hanoi and HCMC price and preserve selections',
   await expect(secondCard.getByRole('radio', { name: 'Hà Nội & TP.HCM', exact: true })).toBeChecked()
   await expect(secondCard.locator('.price')).toContainText('265.000')
   await card.getByRole('link', { name: 'Khám phá chi tiết NETVT1' }).click()
-  await expect(page).toHaveURL(/\/internet\/netvt1\?khu-vuc=other/)
+  await expect(page).toHaveURL(/\/internet\/netvt1$/)
   await expect(page.getByRole('radio', { name: 'Các tỉnh khác', exact: true })).toBeChecked()
   await expect(prices).toContainText('195.000')
   await page.reload()

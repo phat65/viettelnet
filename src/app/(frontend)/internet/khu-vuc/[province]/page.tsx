@@ -6,6 +6,7 @@ import { provinceFromSlug, provincePath } from '@/lib/provinces'
 import { PackageList } from '@/components/packages/PackageList'
 import { ProvinceNavigation } from '@/components/packages/ProvinceNavigation'
 import { RegistrationButton } from '@/components/forms/RegistrationButton'
+import { BreadcrumbJsonLd } from '@/components/packages/BreadcrumbJsonLd'
 
 type Props = { params: Promise<{ province: string }> }
 
@@ -23,6 +24,10 @@ export default async function ProvincePage({ params }: Props) {
   if (!province) notFound()
   const packages = await getPackages()
   return <>
+    <BreadcrumbJsonLd items={[
+      { name: 'Trang chủ', path: '/' }, { name: 'Internet', path: '/internet' },
+      { name: province.name, path: provincePath(province.slug) },
+    ]} />
     <div className="container catalog-intro">
       <nav className="breadcrumbs" aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span aria-hidden="true">›</span><Link href="/internet">Internet</Link><span aria-hidden="true">›</span><span aria-current="page">{province.name}</span></nav>
       <h1>Lắp mạng Viettel tại {province.name}</h1>

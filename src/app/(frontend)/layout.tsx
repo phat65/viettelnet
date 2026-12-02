@@ -5,11 +5,12 @@ import { Footer } from '@/components/layout/Footer'
 import { ContactButtons } from '@/components/layout/ContactButtons'
 import { getSiteSettings } from '@/lib/queries'
 import { ConsultationProvider } from '@/components/forms/ConsultationProvider'
+import { siteUrl } from '@/lib/seo'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'),
+  metadataBase: new URL(siteUrl()),
   title: { default: 'Internet Viettel — WiFi cho mọi nhà', template: '%s | Internet Viettel' },
   description: 'Tìm hiểu gói Internet, TV360 và Camera. Đăng ký tư vấn lắp đặt theo khu vực.',
   icons: { icon: '/favicon.ico?v=viettel-20261022', shortcut: '/favicon.ico?v=viettel-20261022' },

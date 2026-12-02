@@ -6,14 +6,17 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import { catalogRoutes, groupPath, internetPath } from '@/lib/catalogRoutes'
 import { PackageList } from './PackageList'
 import { RegistrationButton } from '@/components/forms/RegistrationButton'
+import { BreadcrumbJsonLd } from './BreadcrumbJsonLd'
 
 export async function catalogMetadata(groupId?: CatalogGroup): Promise<Metadata> {
-  const content = (await getCatalogContent())[groupId || 'internet']
+  const [contents, packages] = await Promise.all([getCatalogContent(), getPackages()])
+  const content = contents[groupId || 'internet']
   const group = catalogGroups.find((entry) => entry.id === groupId)
   const title = content?.seoTitle?.trim() || (groupId ? catalogRoutes[groupId].title : 'Internet Viettel: bảng giá và đăng ký lắp mạng')
   const description = content?.seoDescription?.trim() || group?.description || 'So sánh các gói Internet Viettel, TV360, Camera và Mesh WiFi. Xem giá theo khu vực, thiết bị đi kèm và đăng ký tư vấn lắp đặt.'
   const url = groupId ? groupPath(groupId) : internetPath
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, siteName: 'Viettelnet', locale: 'vi_VN', type: 'website' } }
+  const hasPackages = packages.some((item) => !groupId || item.catalogGroup === groupId)
+  return { title, description, alternates: { canonical: url }, ...(!hasPackages && { robots: { index: false, follow: true } }), openGraph: { title, description, url, siteName: 'Viettelnet', locale: 'vi_VN', type: 'website' } }
 }
 
 export async function CatalogLanding({ groupId }: { groupId?: CatalogGroup }) {
@@ -22,6 +25,10 @@ export async function CatalogLanding({ groupId }: { groupId?: CatalogGroup }) {
   const group = catalogGroups.find((entry) => entry.id === groupId)
   const heading = content?.heading?.trim() || (groupId ? catalogRoutes[groupId].title : 'Internet Viettel: chọn gói phù hợp với bạn')
   return <>
+    <BreadcrumbJsonLd items={[
+      { name: 'Trang chủ', path: '/' }, { name: 'Internet', path: internetPath },
+      ...(group ? [{ name: group.id === 'individual' ? 'Cá nhân' : group.label, path: groupPath(group.id) }] : []),
+    ]} />
     <div className="container catalog-intro">
       <nav className="breadcrumbs" aria-label="Đường dẫn">
         <Link href="/">Trang chủ</Link><span aria-hidden="true">›</span>

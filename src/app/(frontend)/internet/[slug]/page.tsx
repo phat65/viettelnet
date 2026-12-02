@@ -1,13 +1,15 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPackage } from '@/lib/queries'
-import { groupFromSlug, packagePath } from '@/lib/catalogRoutes'
+import { groupFromSlug, groupPath, packagePath } from '@/lib/catalogRoutes'
 import { CatalogLanding, catalogMetadata } from '@/components/packages/CatalogLanding'
 import { PackageDetailView } from '@/components/packages/PackageDetailView'
 import { PackageArticle } from '@/components/packages/PackageArticle'
-import { provinceFromSlug } from '@/lib/provinces'
+import { packageMetadata } from '@/lib/seo'
+import { catalogGroups } from '@/data/catalog'
+import { BreadcrumbJsonLd } from '@/components/packages/BreadcrumbJsonLd'
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ 'khu-vuc'?: string | string[] }> }
+type Props = { params: Promise<{ slug: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -15,25 +17,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (group) return catalogMetadata(group.id)
   const item = await getPackage(slug)
   if (!item) return { title: 'Không tìm thấy gói cước', robots: { index: false } }
-  const title = item.seoTitle || `Gói ${item.name}${item.speed > 0 ? ` ${item.speed} Mbps` : ''}: giá và đăng ký`
-  const description = item.seoDescription || item.description.slice(0, 160)
-  const url = packagePath(item.slug)
-  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, siteName: 'Viettelnet', locale: 'vi_VN', type: 'website' } }
+  return packageMetadata(item)
 }
 
-export default async function InternetContentPage({ params, searchParams }: Props) {
+export default async function InternetContentPage({ params }: Props) {
   const { slug } = await params
   const group = groupFromSlug(slug)
   if (group) return <CatalogLanding groupId={group.id} />
   const item = await getPackage(slug)
   if (!item) notFound()
-  const queryParams = await searchParams
-  const query = queryParams['khu-vuc']
-  const selected = typeof query === 'string' ? query : undefined
-  // Group selections do not imply a specific installation province.
-  const province = provinceFromSlug(selected)
-  const region = province?.region || (selected === 'other' ? 'other' : 'metro')
+  const category = catalogGroups.find((entry) => entry.id === item.catalogGroup)
   return <div className="container detail-page">
-    <PackageDetailView key={`${item.id}-${selected || ''}`} item={item} initialRegion={region} initialProvinceSlug={province?.slug}><PackageArticle item={item} /></PackageDetailView>
+    <BreadcrumbJsonLd items={[
+      { name: 'Trang chủ', path: '/' }, { name: 'Internet', path: '/internet' },
+      ...(category ? [{ name: category.id === 'individual' ? 'Cá nhân' : category.label, path: groupPath(category.id) }] : []),
+      { name: item.name, path: packagePath(item.slug) },
+    ]} />
+    <PackageDetailView key={item.id} item={item}><PackageArticle item={item} /></PackageDetailView>
   </div>
 }

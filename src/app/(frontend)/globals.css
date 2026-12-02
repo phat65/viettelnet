@@ -514,63 +514,66 @@ html { scroll-padding-top: 88px; }
   .installation-copy h2 { font-size: 29px; }
 }
 @media (max-width: 760px) {
-  html { scroll-padding-top: 76px; }
+  html { scroll-padding-top: 68px; }
   .container { width: calc(100% - 36px); }
-  .header-inner { min-height: 62px; }
+  .header-inner { min-height: 54px; }
   .brand-logo { width: 95px; }
-  .menu-toggle { display: grid; gap: 5px; border: 0; background: transparent; padding: 12px; }
+  .site-header .brand-logo { width: 86px; height: auto; }
+  .menu-toggle { display: grid; align-content: center; justify-content: center; gap: 5px; width: 44px; height: 44px; border: 0; background: transparent; padding: 10px; }
   .menu-toggle span { width: 22px; height: 2px; background: #666; }
-  .site-header nav { display: none; position: absolute; top: 62px; left: 0; right: 0; padding: 16px 24px; background: white; border-bottom: 1px solid var(--line); box-shadow: 0 8px 16px #0001; font-size: 14px; }
+  .site-header nav { display: none; position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100dvh - 54px); overflow-y: auto; padding: 10px 18px; background: white; border-bottom: 1px solid var(--line); box-shadow: 0 8px 16px #0001; font-size: 14px; }
   .site-header nav.is-open { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .site-header nav a { padding: 12px; }
   .header-register { margin-top: 10px; text-align: center; }
-  .hero-inner { grid-template-columns: 1fr 1fr; min-height: 220px; gap: 0; padding-block: 22px 10px; }
-  .hero h1 { font-size: clamp(21px,4.8vw,34px); margin: 0 0 12px; letter-spacing: normal; }
+  .hero-inner { grid-template-columns: 1fr 1fr; min-height: 170px; gap: 0; padding-block: 16px 10px; }
+  .hero h1 { font-size: clamp(20px,4.6vw,28px); margin: 0 0 10px; letter-spacing: normal; }
   .hero-price { gap: 3px; flex-wrap: wrap; margin: 8px 0; font-size: 10px; }
   .hero-price strong { font-size: 18px; }
   .hero-price strong small { font-size: 13px; }
   .hero-copy > .button, .hero-price-note, .benefits-strip { display: none; }
-  .hero-art { padding: 0; width: 120%; margin-left: -12%; }
+  .hero-art { padding: 0; width: 110%; max-width: 290px; margin: 0 0 0 -6%; }
   .hero-family { width: 100%; }
-  .catalog-section { padding-block: 28px 24px; }
+  .catalog-section { padding-block: 22px 18px; }
   .catalog-section--offers { border-radius: 22px 22px 0 0; }
-  .section-heading { margin-bottom: 18px; }
-  .section-heading h2 { font-size: 22px; padding-left: 10px; border-left-width: 3px; }
+  .section-heading { margin-bottom: 14px; }
+  .section-heading h2 { font-size: 20px; margin-bottom: 8px; padding-left: 10px; border-left-width: 3px; }
   .section-heading p { font-size: 12px; line-height: 1.6; }
-  .package-grid, .package-grid--2, .package-grid--4 { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(280px,86%); gap: 16px; max-width: none; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: -5px -18px; padding: 5px 18px 15px; scrollbar-width: thin; scrollbar-color: #ed8996 transparent; }
-  .package-card, .package-grid--2 .package-card, .package-grid--4 .package-card { padding: 10px; scroll-snap-align: center; border-radius: 42px; }
-  .package-card-body { border-radius: 29px; padding: 16px; }
+  .package-grid, .package-grid--2, .package-grid--4 { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: clamp(240px,70vw,290px); gap: 12px; max-width: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; overscroll-behavior-x: contain; margin: -5px -18px; padding: 5px 18px 12px; scrollbar-width: thin; scrollbar-color: #ed8996 transparent; }
+  .package-card, .package-grid--2 .package-card, .package-grid--4 .package-card { padding: 8px; scroll-snap-align: start; border-radius: 26px; }
+  .package-card-body { border-radius: 18px; padding: 12px; }
   .package-card h3, .package-grid--4 .package-card h3 { font-size: 17px; }
   .package-bandwidth { font-size: 12px; }
-  .package-illustration { height: 116px; margin: 0; }
-  .package-illustration img { height: 100px; width: 110px; }
+  .package-illustration { height: 72px; margin: 0; border-radius: 18px 18px 0 0; }
+  .package-illustration img { height: 64px; width: 82px; }
+  .package-illustration svg { width: 38px; height: 38px; }
   .package-card .equipment-list { gap: 3px; }
   .equipment-list li { font-size: 11px; }
   .price, .package-grid--4 .price { font-size: 14px; }
   .package-card .button { padding-inline: 17px; font-size: 13px; }
   .package-utilities p { font-size: 13px; }
-  .connection-section, .mesh-section, .section, .consultation-section { padding-block: 36px; }
-  .connection-inner { display: flex; flex-direction: column-reverse; gap: 24px; }
+  .connection-section, .mesh-section, .section, .consultation-section { padding-block: 28px; }
+  .connection-inner { display: flex; flex-direction: column-reverse; gap: 18px; }
   .connection-inner > div:last-child > :not(.connection-stats) { display: none; }
   .connection-stats { margin: 0; }
-  .connection-image { width: 100%; }
-  .promotion-section, .lifestyle-section { padding-bottom: 36px; }
-  .installation-banner { grid-template-columns: 1fr; padding: 28px 22px 0; gap: 16px; border-radius: 24px; }
-  .installation-copy h2 { font-size: 26px; }
+  .connection-image { width: 100%; max-width: 240px; }
+  .promotion-section, .lifestyle-section { padding-bottom: 28px; }
+  .installation-banner { grid-template-columns: 1fr; padding: 20px 16px 0; gap: 12px; border-radius: 18px; }
+  .installation-copy h2 { font-size: 22px; margin-block: 12px 10px; }
   .installation-copy > p { font-size: 13px; }
-  .installation-visual { min-height: 0; max-width: 330px; width: 100%; margin-inline: auto; }
+  .installation-visual { min-height: 0; max-width: 220px; width: 100%; margin-inline: auto; }
   .installation-wifi { width: 44px; height: 44px; }
   .installation-wifi svg { width: 26px; }
-  .installation-benefits { grid-template-columns: 1fr; gap: 18px; margin-top: 12px; padding-block: 22px; }
+  .installation-benefits { grid-template-columns: 1fr; gap: 12px; margin-top: 4px; padding-block: 16px; }
   .lifestyle-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
-  .lifestyle-grid > a { padding: 18px; }
+  .lifestyle-grid > a { padding: 14px; }
   .lifestyle-grid > a:last-child { grid-column: 1 / -1; }
-  .lifestyle-grid h3 { font-size: 18px; }
+  .lifestyle-grid h3 { font-size: 16px; margin-block: 10px 8px; }
   .lifestyle-grid p { font-size: 12px; }
-  .lifestyle-icon { margin-bottom: 12px; }
-  .detail-page { width: 100%; padding: 20px 18px 40px; }
+  .lifestyle-icon { width: 40px; height: 40px; border-radius: 10px; margin-bottom: 10px; }
+  .lifestyle-icon svg { width: 24px; height: 24px; }
+  .detail-page { width: 100%; padding: 16px 18px 32px; }
   .detail-grid { grid-template-columns: 1fr; }
-  .article-title { font-size: 25px; }
+  .article-title { font-size: 23px; margin-block: 18px; overflow-wrap: anywhere; }
   .package-article { padding: 20px; font-size: 13px; }
   .package-article h2 { font-size: 18px; }
   .package-article h3 { font-size: 15px; }
@@ -649,26 +652,80 @@ body { font-size: 17px; font-variant-numeric: lining-nums tabular-nums; }
   .header-register { padding-inline: 12px; }
 }
 @media (max-width: 760px) {
-  .site-header nav { font-size: 16px; }
-  .header-register { padding: 12px; }
-  .package-card h3, .package-grid--4 .package-card h3 { font-size: 18px; }
-  .package-bandwidth { font-size: 13px; }
-  .package-utilities p { font-size: 14px; }
-  .section-heading p, .lifestyle-grid p, .installation-copy > p { font-size: 14px; }
+  body { font-size: 14px; }
+  h2 { font-size: 23px; }
+  .button, .button--large { min-height: 44px; padding: 9px 16px; gap: 8px; font-size: 14px; }
+  .site-header nav { font-size: 14px; }
+  .site-header nav a, .header-register { min-height: 44px; padding: 10px 12px; }
+  .header-register { margin-top: 6px; }
+  .catalog-intro { padding-block: 20px 16px; }
+  .catalog-intro h1, .support-page h1 { font-size: 26px; margin-block: 16px 12px; }
+  .catalog-intro .catalog-price-note { font-size: 12px; margin-top: 12px; }
+  .catalog-help { padding-block: 24px 32px; }
+  .support-page { padding-block: 20px 36px; }
+  .managed-content, .catalog-faq { padding-block: 18px; }
+  .managed-content h2, .catalog-faq h2, .support-contact h2 { font-size: 21px; }
+  .tv-package-section + .tv-package-section { margin-top: 24px; padding-top: 20px; }
+  .tv-package-heading { margin-bottom: 10px; }
+  .tv-package-heading h3 { font-size: 18px; margin-bottom: 6px; }
+  .tv-package-heading p { font-size: 13px; }
+  .carousel-controls { gap: 8px; margin-bottom: 8px; }
+  .package-name-row { gap: 6px; padding-bottom: 9px; margin-bottom: 8px; }
+  .package-card h3, .package-grid--4 .package-card h3 { font-size: 16px; padding-left: 6px; }
+  .package-bandwidth { font-size: 12px; }
+  .package-utilities { min-height: 0; }
+  .package-utilities p { font-size: 13px; }
+  .card-label { font-size: 11px; }
+  .package-card .region-picker { margin-block: 8px; }
+  .package-card .region-picker legend { font-size: 11px; margin-bottom: 2px; }
+  .package-card .region-picker label { font-size: 12px; }
+  .package-province { font-size: 12px; margin-block: 8px; }
+  .card-bottom { flex-wrap: wrap; padding-top: 8px; }
   .price, .package-grid--4 .price { font-size: 15px; }
-  .package-card .button { font-size: 14px; padding-inline: 15px; }
-  .package-article { padding: 24px 20px; font-size: 15px; }
-  .package-article h2 { font-size: 21px; }
-  .package-article h3 { font-size: 18px; }
-  .price-details > div { font-size: 14px; }
-  .faq-section { padding-block: 36px; }
-  .faq-layout { grid-template-columns: 1fr; gap: 24px; }
-  .faq-section h2 { font-size: 26px; margin-bottom: 16px; }
-  .faq-list summary { gap: 16px; font-size: 15px; }
-  .faq-list p { font-size: 14px; }
+  .price small { font-size: 11px; }
+  .package-card .button { min-height: 44px; border-radius: 16px; font-size: 13px; padding: 8px 12px; }
+  .section-heading p, .lifestyle-grid p, .installation-copy > p { font-size: 13px; }
+  .connection-stats { gap: 18px; }
+  .connection-stats > div { padding-left: 12px; }
+  .connection-stats strong { font-size: 26px; }
+  .installation-copy > p { margin-bottom: 16px; line-height: 1.6; }
+  .installation-kicker { font-size: 10px; }
+  .installation-visual figcaption { margin-top: 6px; font-size: 10px; }
+  .installation-benefits strong { font-size: 12px; }
+  .installation-benefits small { margin-top: 2px; }
+  .center-heading { margin-bottom: 22px; }
+  .lifestyle-grid p { line-height: 1.6; margin-bottom: 16px; }
+  .lifestyle-grid .text-link { gap: 6px; font-size: 12px; }
+  .mesh-inner, .consultation-inner { gap: 22px; }
+  .mesh-inner figure { max-width: 300px; margin-inline: auto; }
+  .check-list { gap: 8px; margin-block: 16px; }
+  .consultation-copy h2 { font-size: 24px; }
+  .consultation-panel { padding: 18px; }
+  .package-article { padding: 18px 16px; font-size: 14px; }
+  .package-article h2 { font-size: 20px; margin-block: 22px 10px; }
+  .package-article h3 { font-size: 17px; }
+  .article-image { max-height: 220px; }
+  .article-prices .region-picker label { font-size: 14px; min-height: 36px; }
+  .price-details > div { padding-block: 10px; font-size: 13px; }
+  .faq-section { padding-block: 28px; }
+  .faq-layout { grid-template-columns: 1fr; gap: 20px; }
+  .faq-section h2 { font-size: 23px; margin-bottom: 12px; }
+  .faq-list summary { min-height: 44px; padding-block: 12px; gap: 14px; font-size: 14px; }
+  .faq-list p { font-size: 13px; }
   .faq-illustration { display: none; }
-}
-@media (max-width: 360px) {
-  .registration-dialog .dialog-body { padding: 28px 18px 22px; }
-  .registration-dialog h2 { font-size: 21px; }
+  .site-footer { padding-top: 32px; }
+  .footer-grid { gap: 20px; padding-bottom: 24px; }
+  .footer-grid p { margin-top: 12px; line-height: 1.7; }
+  .contact-buttons { right: 10px; bottom: max(12px, env(safe-area-inset-bottom)); gap: 6px; }
+  .contact-buttons .contact-trigger { min-height: 44px; width: 44px; height: 44px; }
+  .registration-dialog { width: min(380px,calc(100% - 24px)); max-height: calc(100dvh - 24px); border-radius: 16px; }
+  .registration-dialog .dialog-body { padding: 24px 18px 18px; }
+  .registration-dialog .dialog-close { top: 4px; right: 4px; width: 44px; height: 44px; }
+  .registration-dialog h2 { font-size: 20px; margin: 0 28px 10px; }
+  .registration-form { gap: 10px; }
+  .registration-form > .registration-intro { font-size: 13px; }
+  .registration-form > .registration-package { font-size: 13px; padding: 6px 10px; }
+  /* Keep inputs at 16px to avoid focus zoom on mobile browsers. */
+  .registration-form .field input, .registration-form .field select { height: 44px; padding: 8px 10px; }
+  .registration-actions { gap: 10px; }
 }
