@@ -284,7 +284,7 @@ test('province pages use local pricing, keep the province in details and registr
   for (const slug of ['khong-ton-tai', 'metro', 'other']) expect((await request.get(`/internet/khu-vuc/${slug}`)).status()).toBe(404)
 })
 
-test('a registration is attached to the selected package and visible to admin', async ({ page }) => {
+test('a registration reaches the confirmation URL only after saving and is visible to admin', async ({ page }) => {
   await page.goto('/internet/meshvt1?khu-vuc=da-nang')
   await expect(page.locator('.consultation-form')).toHaveCount(0)
   await page.getByRole('button', { name: 'Đăng ký gói MESHVT1', exact: true }).click()
@@ -298,8 +298,24 @@ test('a registration is attached to the selected package and visible to admin', 
   await page.getByRole('combobox', { name: 'Phường / xã *', exact: true }).selectOption(ward.code)
   await page.getByLabel('Địa chỉ cụ thể *', { exact: true }).fill('12 Đường thử nghiệm')
   await page.screenshot({ path: 'test-results/registration-desktop.png' })
+  await page.getByLabel('Số điện thoại *', { exact: true }).fill('123')
   await page.getByRole('button', { name: 'Xác nhận', exact: true }).click()
-  await expect(page.getByRole('status')).toContainText('Đã nhận đăng ký')
+  await expect(dialog.getByRole('alert')).toContainText('Nhập số điện thoại di động hợp lệ.')
+  await expect(page).toHaveURL('http://localhost:3100/internet/meshvt1')
+  await expect(page.getByLabel('Họ tên', { exact: true })).toHaveValue('Showcase browser test')
+  await expect(page.getByLabel('Số điện thoại *', { exact: true })).toHaveValue('123')
+  await expect(page.getByRole('combobox', { name: 'Tỉnh / thành phố *', exact: true })).toHaveValue('48')
+  await expect(page.getByRole('combobox', { name: 'Phường / xã *', exact: true })).toHaveValue(ward.code)
+  await expect(page.getByLabel('Địa chỉ cụ thể *', { exact: true })).toHaveValue('12 Đường thử nghiệm')
+  expect((await page.context().cookies()).some(cookie => cookie.name === 'registration-success')).toBe(false)
+  await page.getByLabel('Số điện thoại *', { exact: true }).fill('0933333333')
+  await page.getByRole('button', { name: 'Xác nhận', exact: true }).click()
+  await expect(page).toHaveURL('http://localhost:3100/dang-ky-thanh-cong')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Đã nhận đăng ký của bạn!')
+  await expect(page.getByRole('dialog')).not.toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
+  await page.setViewportSize({ width: 320, height: 740 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
   const leads = await cms.find({ collection: 'leads', overrideAccess: true, depth: 1, where: { name: { equals: 'Showcase browser test' } } })
   expect(leads.totalDocs).toBe(1)
   expect(leads.docs[0].status).toBe('new')
@@ -310,6 +326,15 @@ test('a registration is attached to the selected package and visible to admin', 
   expect(leads.docs[0].area).toBe(`12 Đường thử nghiệm, ${ward.name}, ${leads.docs[0].provinceName}`)
   const selectedPackage = leads.docs[0].package
   expect(typeof selectedPackage === 'object' && selectedPackage?.slug).toBe('meshvt1')
+})
+
+test('confirmation URL cannot be opened without a recent registration', async ({ page, request }) => {
+  const response = await request.get('/dang-ky-thanh-cong', { maxRedirects: 0 })
+  expect(response.status()).toBe(307)
+  expect(new URL(response.headers().location, response.url()).pathname).toBe('/')
+  await page.goto('/dang-ky-thanh-cong')
+  await expect(page).toHaveURL('http://localhost:3100/')
+  expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/dang-ky-thanh-cong')
 })
 
 test('shared registration modal resets package and dependent wards, retries loading and restores focus', async ({ page }) => {

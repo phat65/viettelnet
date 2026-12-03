@@ -35,3 +35,29 @@ html[data-theme='light'] {
 .sales-welcome p { opacity: .7; }
 .sales-welcome__links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .sales-welcome__links a { padding: 10px 14px; border: 1px solid var(--theme-elevation-200); border-radius: 6px; text-decoration: none; }
+
+/* Match Payload's mobile breakpoint; opening the nav must not shrink the page. */
+@media (max-width: 768px) {
+  .template-default {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .template-default .nav {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-nav);
+    width: 100%;
+    height: 100dvh;
+    background: var(--theme-bg);
+    visibility: hidden;
+  }
+
+  .template-default .nav--nav-open {
+    visibility: visible;
+  }
+
+  /* Keep the covered page out of keyboard navigation while the menu is open. */
+  .template-default--nav-open .template-default__wrap {
+    visibility: hidden;
+  }
+}

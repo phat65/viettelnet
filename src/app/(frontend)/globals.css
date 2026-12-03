@@ -636,6 +636,12 @@ body { font-size: 17px; font-variant-numeric: lining-nums tabular-nums; }
 .registration-success p { font-size: 16px; }
 .registration-success .button { margin-top: 16px; min-width: 140px; }
 
+.registration-confirmation { padding-block: clamp(32px, 7vw, 80px); }
+.registration-confirmation__card { max-width: 720px; margin-inline: auto; padding: clamp(24px, 5vw, 48px); border: 1px solid var(--line); border-radius: 20px; background: var(--cream); text-align: center; }
+.registration-confirmation h1 { margin: 0 0 20px; font-size: clamp(26px, 5vw, 38px); }
+.registration-confirmation p { line-height: 1.8; }
+.registration-confirmation__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+
 /* FAQ follows the compact two-column layout of the reference. */
 .faq-section { background: #f7f7f7; padding-block: 52px; }
 .faq-layout { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); align-items: center; gap: 64px; }

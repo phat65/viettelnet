@@ -1,9 +1,10 @@
 'use client'
 
-import { useActionState, useEffect, useId, useState } from 'react'
+import { startTransition, useActionState, useEffect, useId, useState } from 'react'
 import { submitConsultation } from '@/actions/submitConsultation'
 import { Icon } from '@/components/ui/Icon'
 import provinces from '@/data/locations/provinces.json'
+import { registrationSuccessPath } from '@/lib/registration'
 
 type Ward = { code: string; name: string }
 
@@ -18,6 +19,13 @@ export function ConsultationForm({ packageId, packageName, provinceCode, onClose
   const [loading, setLoading] = useState(false)
   const [locationError, setLocationError] = useState('')
   const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    if (state.success) {
+      // A document navigation lets URL-based Google Ads conversions observe the page load.
+      window.location.assign(registrationSuccessPath)
+    }
+  }, [state.success])
 
   useEffect(() => {
     if (!province) return
@@ -40,10 +48,16 @@ export function ConsultationForm({ packageId, packageName, provinceCode, onClose
   if (state.success) return <div className="registration-success" role="status">
     <span className="registration-success-icon"><Icon name="check" width="28" height="28" /></span>
     <h3>Đã nhận đăng ký của bạn!</h3><p>{state.message}</p>
-    <button type="button" className="button" onClick={onClose}>Hoàn tất</button>
+    <a className="button" href={registrationSuccessPath}>Xem xác nhận đăng ký</a>
   </div>
 
-  return <form action={action} className="consultation-form registration-form">
+  return <form action={action} className="consultation-form registration-form" onSubmit={event => {
+    // Dispatch explicitly so React does not reset the form when validation returns an error.
+    event.preventDefault()
+    if (pending) return
+    const formData = new FormData(event.currentTarget)
+    startTransition(() => action(formData))
+  }}>
     <p className="registration-intro">Nhập thông tin để chúng tôi tư vấn và kiểm tra khả năng lắp đặt tại nhà bạn.</p>
     {packageName && <p className="registration-package">Gói quan tâm: <strong>{packageName}</strong></p>}
     <input type="hidden" name="packageId" value={packageId || ''} />

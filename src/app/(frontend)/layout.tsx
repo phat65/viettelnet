@@ -6,6 +6,7 @@ import { ContactButtons } from '@/components/layout/ContactButtons'
 import { getSiteSettings } from '@/lib/queries'
 import { ConsultationProvider } from '@/components/forms/ConsultationProvider'
 import { siteUrl } from '@/lib/seo'
+import { GoogleAdsTag } from '@/components/layout/GoogleAdsTag'
 import './globals.css'
 
 export const dynamic = 'force-dynamic'
@@ -25,5 +26,5 @@ export default async function Layout({ children }: { children: ReactNode }) {
     <a className="skip-link" href="#main">Đến nội dung chính</a>
     <Header /><main id="main">{children}</main>
     <Footer settings={settings} /><ContactButtons contacts={settings.contacts} />
-  </ConsultationProvider></body></html>
+  </ConsultationProvider><GoogleAdsTag /></body></html>
 }

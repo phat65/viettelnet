@@ -16,6 +16,19 @@ Trong **Đơn vị & Liên hệ**, thêm nhiều người liên hệ: tên, số
 
 **Nội dung danh mục** cho phép sửa giới thiệu, bài tư vấn, FAQ và SEO của `/internet` cùng sáu nhóm dịch vụ. **Đơn vị & Liên hệ** cũng quản lý thông tin ở footer và nội dung `/gioi-thieu`, `/lien-he`, `/chinh-sach-bao-mat`. Lưu là xuất bản ngay; xem [hướng dẫn nội dung và SEO](docs/seo.md).
 
+## Đo đăng ký tư vấn bằng Google Ads
+
+Sau khi lưu yêu cầu vào `leads` thành công, form chuyển toàn trang đến `/dang-ky-thanh-cong`. Lỗi xác thực, gửi trùng hoặc lỗi lưu dữ liệu không chuyển trang. URL xác nhận không nằm trong sitemap và có `noindex, nofollow`. Trình duyệt cần cookie xác nhận do server cấp sau khi lưu, hết hạn sau 10 phút; truy cập trực tiếp khi không có cookie sẽ chuyển về trang chủ trước khi Google tag được tải. Cookie không chứa thông tin khách hàng. Đây là chốt điều hướng để tránh truy cập nhầm, không phải cơ chế xác thực người dùng.
+
+1. Thêm `GOOGLE_ADS_TAG_ID=AW-...` bằng ID thật của tài khoản vào `.env` trên máy triển khai. Google tag chỉ tải trên website khách hàng khi ID hợp lệ; để trống thì tắt. Không cài trùng cùng thẻ qua GTM hoặc công cụ khác.
+2. Triển khai code mới (`docker compose up -d --build --wait`). Nếu chỉ đổi ID sau khi đã triển khai code, chạy `docker compose up -d --no-deps --force-recreate app` để container nhận biến môi trường mới.
+3. Trong Google Ads, chọn mục tiêu **Gửi biểu mẫu khách hàng tiềm năng**, đo bằng **lượt tải trang / URL**, điều kiện **URL là** `https://viettelnet.store/dang-ky-thanh-cong`, số lượng **Một**. Nếu dùng tên miền khác, thay bằng URL production thực tế.
+4. Dùng Tag Assistant, gửi một đăng ký thử hợp lệ rồi đối chiếu yêu cầu trong admin và trang xác nhận. Đánh dấu/xóa yêu cầu thử trong admin sau kiểm tra.
+
+Lưu ý: cookie còn hạn vẫn cho phép tải lại trang xác nhận; cách đếm **Một** giới hạn chuyển đổi cho mỗi lượt nhấp quảng cáo, không phải mỗi số điện thoại. URL đơn thuần chưa đủ: cần Google tag và hành động chuyển đổi được cấu hình trong tài khoản. Không tạo thêm sự kiện chuyển đổi chính cho cùng một lần gửi nếu đã dùng URL, tránh đếm hai lần. Nếu sau này cần mã giao dịch để khử trùng lặp chính xác hoặc đo khách đã lắp mạng, chuyển sang sự kiện có mã giao dịch / nhập chuyển đổi ngoại tuyến.
+
+Hướng dẫn Google: [đo chuyển đổi bằng URL](https://support.google.com/google-ads/answer/12676738?hl=vi).
+
 ## Chạy toàn bộ bằng Docker
 
 **Deploy VPS với tên miền `viettelnet.store`:** xem [lệnh cài đặt, Nginx và HTTPS](docs/deploy-vps.md). `.env.example` dùng URL production; khi chạy local bằng file mẫu, đổi `NEXT_PUBLIC_SERVER_URL` về `http://localhost:3000`. Script `docker:setup` không ghi đè URL đã có.

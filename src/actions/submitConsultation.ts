@@ -1,9 +1,11 @@
 'use server'
 
+import { cookies } from 'next/headers'
 import { getCMS } from '@/lib/payload'
 import { hasRecentConsultation } from '@/lib/antiSpam'
 import { consultationSchema, type ConsultationState } from '@/lib/validation'
 import { resolveLocation } from '@/lib/locations'
+import { registrationSuccessCookie, registrationSuccessPath } from '@/lib/registration'
 
 export async function submitConsultation(
   _previous: ConsultationState, formData: FormData,
@@ -46,6 +48,13 @@ export async function submitConsultation(
         area: [fields.addressLine, location.ward.name, location.province.name].join(', '),
         package: packageId, status: 'new',
       },
+    })
+    // Only a persisted registration unlocks the confirmation URL. No customer data is stored here.
+    const cookieStore = await cookies()
+    cookieStore.set(registrationSuccessCookie, '1', {
+      httpOnly: true, sameSite: 'lax',
+      secure: process.env.NEXT_PUBLIC_SERVER_URL?.startsWith('https://') ?? false,
+      path: registrationSuccessPath, maxAge: 10 * 60,
     })
     return { success: true, message: 'Đã nhận yêu cầu. Nhân viên tư vấn sẽ liên hệ với bạn.' }
   } catch {
